@@ -29,6 +29,7 @@ import threading
 import argparse
 import socket
 import errno
+import subprocess
 from datetime import datetime
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
@@ -60,14 +61,14 @@ import paho.mqtt.client as mqtt
 #         MQTT_BROKER_HOST = "192.168.0.194"  (RK 的 IP)
 #         BROKER_LISTEN_HOST = ""  (留空表示不启动内置 broker)
 # -------------------------------------------------------
-MQTT_BROKER_HOST = "192.168.0.80"
-MQTT_BROKER_PORT = 1884
+MQTT_BROKER_HOST = "127.0.0.1"
+MQTT_BROKER_PORT = 1885
 MQTT_USERNAME = None
 MQTT_PASSWORD = None
 
 # 内置 broker 监听地址 (留空 "" = 不自动启动)
 BROKER_LISTEN_HOST = "0.0.0.0"
-BROKER_LISTEN_PORT = 1884
+BROKER_LISTEN_PORT = 1885
 
 # 整车标识 (RK 车端的 cart_id, 两边必须一致)
 CART_ID = "cart-0000001"
@@ -79,7 +80,10 @@ CART_ID = "cart-0000001"
 # -------------------------------------------------------
 HTTP_SERVER_HOST = "0.0.0.0"          # 监听所有网卡
 HTTP_SERVER_PORT = 8000
-HTTP_BASE_URL = "http://192.168.0.80:8000"  # ← 改这里：车端能访问的地址
+#HTTP_BASE_URL = "http://192.168.0.80:8000"  # ← 改这里：车端能访问的地址
+HTTP_BASE_URL = "http://192.168.0.80:8000"
+
+
 
 # OTA 包目录
 OTA_PACKAGES_DIR = Path(__file__).parent / "ota-packages"
@@ -168,8 +172,8 @@ def maybe_start_broker(listen_host: str, listen_port: int,
     """
     Broker 智能检测 + 自动启动:
     
-    listen_host/port  — 内置 broker 监听地址 (如 0.0.0.0:1884)
-    connect_host/port — 客户端要连接的目标 (如 192.168.0.80:1884)
+    listen_host/port  — 内置 broker 监听地址 (如 0.0.0.0:1885)
+    connect_host/port — 客户端要连接的目标 (如 192.168.0.80:1885)
                         默认=listen_host:listen_port
     force             — True = 强制启动内置 broker (debug 用), 默认 False = 尽量复用已有
     
@@ -202,24 +206,47 @@ def maybe_start_broker(listen_host: str, listen_port: int,
     
     log("INFO", f"启动内置 MQTT Broker 监听: {listen_host}:{listen_port}")
     
+    # ====== 用 subprocess 独立启动 broker, simulator 退出不影响 ======
+    broker_script = str(Path(__file__).parent / "mqtt_broker.py")
+    
+    # Windows DETACHED_PROCESS: 让子进程不依赖父进程 console/生命周期
+    # Linux 用 start_new_session=True
+    creationflags = 0
+    start_new_session = False
+    if sys.platform == "win32":
+        # DETACHED_PROCESS (0x00000008) + CREATE_NEW_PROCESS_GROUP (0x00000200)
+        creationflags = 0x00000208
+    else:
+        start_new_session = True
+    
     try:
-        from mqtt_broker import MqttBroker
-    except ImportError as e:
-        log("ERR", f"mqtt_broker 模块导入失败: {e}")
+        proc = subprocess.Popen(
+            [sys.executable, broker_script, "--host", listen_host, "--port", str(listen_port)],
+            creationflags=creationflags,
+            start_new_session=start_new_session,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    except Exception as e:
+        log("ERR", f"broker 子进程启动失败: {e}")
         return None
     
-    broker = MqttBroker(listen_host, listen_port)
-    t = threading.Thread(target=broker.start, daemon=True)
-    t.start()
-    
     # ========== ③ 等待内置 broker 就绪 ==========
-    # Windows 不能 connect("0.0.0.0"), 用 127.0.0.1 做探活
-    for _ in range(30):
+    for _ in range(50):
         time.sleep(0.1)
+        # 子进程是否还活着
+        try:
+            proc.poll()
+            if proc.returncode is not None:
+                log("ERR", f"broker 子进程意外退出 (code={proc.returncode})")
+                return None
+        except Exception:
+            pass
+        
         for host, port in _probe_candidates(connect_host, connect_port):
             if is_broker_alive(host, port, timeout=0.5):
-                log("OK", f"内置 Broker 就绪 (监听 {listen_host}:{listen_port})")
-                return t
+                log("OK", f"内置 Broker 就绪 (PID={proc.pid}, 监听 {listen_host}:{listen_port})")
+                return proc
     
     log("ERR", f"内置 broker 启动超时 (listen={listen_host}:{listen_port})")
     return None
@@ -555,17 +582,50 @@ def cmd_http_only(args):
     except KeyboardInterrupt:
         http_server.shutdown()
 
+def cmd_broker_start(args):
+    """启动独立 broker 进程 (detached, 退出 simulator 不影响)"""
+    proc = maybe_start_broker(
+        BROKER_LISTEN_HOST, BROKER_LISTEN_PORT,
+        MQTT_BROKER_HOST, MQTT_BROKER_PORT,
+        force=True,
+    )
+    if proc is None:
+        log("OK", "broker 启动或检测已有 ✓")
+    else:
+        log("OK", f"broker 独立运行中 (PID={proc.pid}, 端口 {BROKER_LISTEN_PORT})")
+        log("INFO", "→ 可以关这个窗口, broker 继续活")
+        log("INFO", f"→ 关闭 broker: taskkill /PID {proc.pid} /F")
+
+def cmd_broker_stop(args):
+    """杀掉指定端口的 broker"""
+    import subprocess as _sp
+    # 找到监听端口的进程
+    if sys.platform == "win32":
+        netstat = _sp.run(["netstat", "-ano"], capture_output=True, text=True).stdout
+        for line in netstat.splitlines():
+            if f":{BROKER_LISTEN_PORT}" in line and "LISTENING" in line:
+                parts = line.split()
+                pid = int(parts[-1])
+                if pid:
+                    _sp.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True)
+                    log("OK", f"已杀掉 broker PID={pid}")
+                    return
+    else:
+        _sp.run(["fuser", "-k", f"{BROKER_LISTEN_PORT}/tcp"], capture_output=True)
+    log("WARN", f"没找到 broker 监听端口 {BROKER_LISTEN_PORT}")
+
 def main():
     parser = argparse.ArgumentParser(
         description="云端 OTA 模拟器 - Mobile Sales Cart RK Platform",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 示例:
-  python ota_simulator.py list                      # 列出可用 OTA 包
-  python ota_simulator.py publish --version 1.1.0  # 发布 v1.1.0 OTA
-  python ota_simulator.py publish --version 1.1.0 --simulate  # 发布并模拟车端
-  python ota_simulator.py subscribe                # 订阅 OTA 状态
-  python ota_simulator.py http                     # 仅启动 HTTP 服务
+  python ota_simulator.py broker-start                  # 启动 broker (独立进程, 关窗口也活着)
+  python ota_simulator.py broker-stop                   # 杀掉 broker
+  python ota_simulator.py publish --version 1.0.0        # 发布 OTA (自动检测/启动 broker)
+  python ota_simulator.py publish --version 1.0.0 --simulate
+  python ota_simulator.py subscribe                     # 订阅 OTA 状态
+  python ota_simulator.py http                          # 仅启动 HTTP 服务
         """
     )
     
@@ -585,6 +645,10 @@ def main():
     
     # http
     sub.add_parser("http", help="仅启动 HTTP 文件服务器")
+    
+    # broker start/stop
+    sub.add_parser("broker-start", help="启动独立 broker 进程 (detached, 关窗口也活着)")
+    sub.add_parser("broker-stop", help="杀掉 broker (按 BROKER_LISTEN_PORT)")
     
     args = parser.parse_args()
     
@@ -609,6 +673,10 @@ def main():
         cmd_subscribe(args)
     elif args.command == "http":
         cmd_http_only(args)
+    elif args.command == "broker-start":
+        cmd_broker_start(args)
+    elif args.command == "broker-stop":
+        cmd_broker_stop(args)
 
 if __name__ == "__main__":
     main()

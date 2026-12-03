@@ -1,29 +1,29 @@
 {
   "package": "roto-cart",
   "version": "1.0.0",
-  "revision": "067f08662777a9fc3427a18cab54ee03ee886e1d",
-  "created_at": "2026-11-29T09:26:12Z",
+  "revision": "5a2b3bd14b323625dd4206394afc19a26bdc29d7",
+  "created_at": "2026-12-03T07:27:02Z",
   "tarball": {
     "path": "/opt/roto_ws/data/ota/cache/roto-cart-v1.0.0.tar.gz",
-    "sha256": "ebea17417db1130bf990dac122ea287d8ff95d11a16c639eae21160bddd7eb5d",
-    "signature_base64": "4gOWKctuUXvL+vcTVE02DvzmOG+WAJHr3qH0beZ59mYtxBnQ2e1vQ2quocZzZ1Yi/QEhp4jwDLhHx2vgyr/ODw==",
-    "size_bytes": 258126409,
+    "sha256": "88f07276a1abd862b273088fec1105fb0cba7d6ede75ebce006ff6c95a21b50a",
+    "signature_base64": "vLWkFYiC1HsK6Lu7tx6fA80JhaPebgG/RxB72mzNc6D6vyfp/j5VlqV4+ctJ8TGQffcb5t3xVC7SQzudSLaLAw==",
+    "size_bytes": 254715878,
     "ed25519_pubkey_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAGgSBPfGMUhtaKrhuGAiKRpiXpnnJVxivc6rcGHns5Fg=\n-----END PUBLIC KEY-----\n"
   },
   "oci_labels": {
-    "org.opencontainers.image.revision": "067f08662777a9fc3427a18cab54ee03ee886e1d",
+    "org.opencontainers.image.revision": "5a2b3bd14b323625dd4206394afc19a26bdc29d7",
     "org.opencontainers.image.version": "1.0.0",
-    "org.opencontainers.image.created": "2026-11-29T09:26:12Z"
+    "org.opencontainers.image.created": "2026-12-03T07:27:02Z"
   },
   "mqtt_payload": {
-  "msg_id": "uuid-1795944497-10472",
-  "timestamp": 1795944497000,
-  "ota_task_id": "task-20261129-1.0.0",
+  "msg_id": "uuid-1796282933-13314",
+  "timestamp": 1796282933000,
+  "ota_task_id": "task-20261203-1.0.0",
   "target_module": "APP",
   "target_version": "1.0.0",
   "image_url": "http://<cloud-registry>/roto-cart-v1.0.0.tar.gz",
-  "sha256": "ebea17417db1130bf990dac122ea287d8ff95d11a16c639eae21160bddd7eb5d",
-  "signature": "4gOWKctuUXvL+vcTVE02DvzmOG+WAJHr3qH0beZ59mYtxBnQ2e1vQ2quocZzZ1Yi/QEhp4jwDLhHx2vgyr/ODw==",
+  "sha256": "88f07276a1abd862b273088fec1105fb0cba7d6ede75ebce006ff6c95a21b50a",
+  "signature": "vLWkFYiC1HsK6Lu7tx6fA80JhaPebgG/RxB72mzNc6D6vyfp/j5VlqV4+ctJ8TGQffcb5t3xVC7SQzudSLaLAw==",
   "delivery": "tar",
   "min_battery_soc": 20
 },

@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual envs
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# OTA binary artifacts - 太大, 不应进 git, 打包阶段生成
+ota-packages/*.tar.gz
+ota-packages/*.tar
+ota-packages/*.exe
+ota-packages/*.bin
+ota-packages/*.img
+ota-packages/*.pem
+
+# Mosquitto 安装包 (Windows)
+*.exe
+
+# 临时测试脚本
+_test_*.py
+_diag_*.py
+_sim_*.py
+
+# 日志
+*.log

@@ -31,7 +31,7 @@ import socket
 import errno
 import subprocess
 from datetime import datetime
-from http.server import HTTPServer, SimpleHTTPRequestHandler
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 
 import paho.mqtt.client as mqtt
@@ -265,9 +265,15 @@ class OtaFileHandler(SimpleHTTPRequestHandler):
         """自定义日志"""
         log("HTTP", f"{self.address_string()} - {format % args}")
 
+    def end_headers(self):
+        """禁用 keepalive + 不缓存，避免 Bridge 下载被断"""
+        self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate')
+        self.send_header('Connection', 'close')
+        super().end_headers()
+
 def start_http_server():
-    """启动 HTTP 文件服务器"""
-    server = HTTPServer((HTTP_SERVER_HOST, HTTP_SERVER_PORT), OtaFileHandler)
+    """启动 HTTP 文件服务器（多线程，不阻塞长下载）"""
+    server = ThreadingHTTPServer((HTTP_SERVER_HOST, HTTP_SERVER_PORT), OtaFileHandler)
     log("INFO", f"HTTP server started: http://{HTTP_SERVER_HOST}:{HTTP_SERVER_PORT}")
     log("INFO", f"OTA packages dir: {OTA_PACKAGES_DIR}")
     log("INFO", f"车端访问地址: {HTTP_BASE_URL}")

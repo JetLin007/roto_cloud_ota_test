@@ -356,7 +356,7 @@ class MqttBroker:
                 
                 elif packet_type == PKT_PINGREQ:
                     log.debug(f"[{session.client_id}] PINGREQ")
-                    session.send(bytes([PKT_PINGRESP]))
+                    session.send(bytes([PKT_PINGRESP, 0x00]))
                 
                 elif packet_type == PKT_DISCONNECT:
                     disconnect_reason = "peer sent DISCONNECT"

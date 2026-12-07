@@ -1,29 +1,30 @@
 {
   "package": "roto-cart",
   "version": "1.0.2",
-  "revision": "5a2b3bd14b323625dd4206394afc19a26bdc29d7",
-  "created_at": "2026-12-03T07:29:01Z",
+  "revision": "26a1ee794138889bbe765d96b33e5b56909a23e2",
+  "created_at": "2026-12-07T08:47:22Z",
+  "packaged_from": "image:roto-cart:1.0.2",
   "tarball": {
     "path": "/opt/roto_ws/data/ota/cache/roto-cart-v1.0.2.tar.gz",
-    "sha256": "4c98d49fc769d57c47ee5ee007a10217913fe552d7ad268be5240f3959994380",
-    "signature_base64": "m/m1J6U5AVQ7tBuZfwh3oCDM/7q61FCnJu4MBOiL9x/BBEzKwGDWjFD0oqAImQA6V0rEuY/Ax1lQuO4wLZeKAQ==",
-    "size_bytes": 254700394,
+    "sha256": "81d67474015726042ed26e9b80b6173f9a4c43927c9f13d319691f67645a7864",
+    "signature_base64": "sWfdvnBEp3mcaa/xGOssWEDiHVTn379ht5YAJYuks73iHcnA7oflbCxagsvJb4jIsv5yhSExqc59vrdHwRATBw==",
+    "size_bytes": 254699456,
     "ed25519_pubkey_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAGgSBPfGMUhtaKrhuGAiKRpiXpnnJVxivc6rcGHns5Fg=\n-----END PUBLIC KEY-----\n"
   },
   "oci_labels": {
-    "org.opencontainers.image.revision": "5a2b3bd14b323625dd4206394afc19a26bdc29d7",
+    "org.opencontainers.image.revision": "26a1ee794138889bbe765d96b33e5b56909a23e2",
     "org.opencontainers.image.version": "1.0.2",
-    "org.opencontainers.image.created": "2026-12-03T07:29:01Z"
+    "org.opencontainers.image.created": "2026-12-07T08:47:22Z"
   },
   "mqtt_payload": {
-  "msg_id": "uuid-1796283048-4402",
-  "timestamp": 1796283048000,
-  "ota_task_id": "task-20261203-1.0.2",
+  "msg_id": "uuid-1796633293-16396",
+  "timestamp": 1796633293000,
+  "ota_task_id": "task-20261207-1.0.2",
   "target_module": "APP",
   "target_version": "1.0.2",
   "image_url": "http://<cloud-registry>/roto-cart-v1.0.2.tar.gz",
-  "sha256": "4c98d49fc769d57c47ee5ee007a10217913fe552d7ad268be5240f3959994380",
-  "signature": "m/m1J6U5AVQ7tBuZfwh3oCDM/7q61FCnJu4MBOiL9x/BBEzKwGDWjFD0oqAImQA6V0rEuY/Ax1lQuO4wLZeKAQ==",
+  "sha256": "81d67474015726042ed26e9b80b6173f9a4c43927c9f13d319691f67645a7864",
+  "signature": "sWfdvnBEp3mcaa/xGOssWEDiHVTn379ht5YAJYuks73iHcnA7oflbCxagsvJb4jIsv5yhSExqc59vrdHwRATBw==",
   "delivery": "tar",
   "min_battery_soc": 20
 },

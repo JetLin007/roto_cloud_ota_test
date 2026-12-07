@@ -1,0 +1,10 @@
+app_ota_manager:
+  ros__parameters:
+    work_dir: /opt/roto_ws/data/ota
+    download_dir: /opt/roto_ws/data/ota/cache
+    cart_id: cart-test
+    http_base_url: "http://192.168.0.80:8000"
+    ed25519_pubkey_pem: |
+      -----BEGIN PUBLIC KEY-----
+      MCowBQYDK2VwAyEAGgSBPfGMUhtaKrhuGAiKRpiXpnnJVxivc6rcGHns5Fg=
+      -----END PUBLIC KEY-----

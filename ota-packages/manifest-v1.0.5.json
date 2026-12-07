@@ -1,0 +1,36 @@
+{
+  "package": "roto-cart",
+  "version": "1.0.5",
+  "revision": "26a1ee794138889bbe765d96b33e5b56909a23e2",
+  "created_at": "2026-12-07T08:50:43Z",
+  "packaged_from": "image:roto-cart:1.0.5",
+  "tarball": {
+    "path": "/opt/roto_ws/data/ota/cache/roto-cart-v1.0.5.tar.gz",
+    "sha256": "cab444a4faaaa5391ac2ae6db365c2dc957689b00a995d7c3f3f478cc99ae719",
+    "signature_base64": "ouJj1tIMOxdfKtRx3XvCiUVAiYAOWkOgI24D7cUnK73yY1XKQ5KxzCMzAQg7KrnQK0FE4Y+Zk6Fzm2zBERklAw==",
+    "size_bytes": 265248965,
+    "ed25519_pubkey_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAGgSBPfGMUhtaKrhuGAiKRpiXpnnJVxivc6rcGHns5Fg=\n-----END PUBLIC KEY-----\n"
+  },
+  "oci_labels": {
+    "org.opencontainers.image.revision": "26a1ee794138889bbe765d96b33e5b56909a23e2",
+    "org.opencontainers.image.version": "1.0.5",
+    "org.opencontainers.image.created": "2026-12-07T08:50:43Z"
+  },
+  "mqtt_payload": {
+  "msg_id": "uuid-1796633496-2582",
+  "timestamp": 1796633496000,
+  "ota_task_id": "task-20261207-1.0.5",
+  "target_module": "APP",
+  "target_version": "1.0.5",
+  "image_url": "http://<cloud-registry>/roto-cart-v1.0.5.tar.gz",
+  "sha256": "cab444a4faaaa5391ac2ae6db365c2dc957689b00a995d7c3f3f478cc99ae719",
+  "signature": "ouJj1tIMOxdfKtRx3XvCiUVAiYAOWkOgI24D7cUnK73yY1XKQ5KxzCMzAQg7KrnQK0FE4Y+Zk6Fzm2zBERklAw==",
+  "delivery": "tar",
+  "min_battery_soc": 20
+},
+  "usage": {
+    "agent_command": "OTA_CONTAINER=roto-builder python3 scripts/cart_ota_agent.py -d /opt/roto_ws/data/ota",
+    "ota_app_param_example": "--ros-args --params-file params.yaml (ed25519_pubkey_pem 字段用上面的公钥)",
+    "mqtt_topics": ["ota/app/version", "ota/chassis/version", "ota/status"]
+  }
+}

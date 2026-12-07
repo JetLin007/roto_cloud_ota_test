@@ -1,0 +1,8 @@
+{
+  "ota_task_id": "task-20261203-1.0.0",
+  "target_version": "1.0.0",
+  "status": "success",
+  "message": "installed roto-cart:1.0.0",
+  "image_ref": "",
+  "timestamp_ms": 1796345792256
+}

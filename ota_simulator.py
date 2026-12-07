@@ -532,17 +532,35 @@ def cmd_publish(args):
         cloud.connect()
         time.sleep(0.5)
         
+        task_id = payload["ota_task_id"]
         cloud.publish_ota(payload)
-        
+
         # 等待车端状态 (如果车端在运行会自动响应)
         log("INFO", "等待车端 OTA 状态上报 (Ctrl+C 取消)...")
+        acked = False        # 是否已收到本轮任务的任何状态
+        retries = 0
+        MAX_RETRIES = 10     # 每 30s 无任何响应就重发一次
         try:
             while True:
                 status = cloud.wait_for_status(timeout=30)
                 if status:
+                    if status.get("ota_task_id") != task_id:
+                        log("INFO", f"忽略非本轮状态: {status.get('ota_task_id')} "
+                                     f"({status.get('stage')} {status.get('progress')}%)")
+                        continue
+                    acked = True
                     if status.get("result"):
                         log("OK", "OTA 流程结束")
                         break
+                else:
+                    if acked:
+                        continue      # 安装期容器重启会有空窗，继续等，别重发
+                    retries += 1
+                    if retries > MAX_RETRIES:
+                        log("ERR", f"重发 {MAX_RETRIES} 次仍无车端响应，放弃")
+                        break
+                    log("WARN", f"30s 内无车端响应（可能断连/离线），第 {retries} 次重发 OTA 命令")
+                    cloud.publish_ota(payload)
         except KeyboardInterrupt:
             pass
         
